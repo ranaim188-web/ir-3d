@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>3D Science Lab</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #172033;
+}
+
+.app {
+  max-width: 1100px;
+  margin: auto;
+  padding: 25px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0 25px;
+  border-bottom: 1px solid #ddd;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.tagline {
+  color: #667085;
+}
+
+h1 {
+  font-size: 42px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #667085;
+  font-size: 18px;
+}
+
+.learning-area {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.model-box,
+.info-box,
+.controls {
+  background: white;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+}
+
+#scene {
+  width: 100%;
+  height: 360px;
+  margin-top: 15px;
+  border-radius: 12px;
+  background: #101827;
+  overflow: hidden;
+}
+
+#scene canvas {
+  display: block;
+}
+
+.formula {
+  margin: 25px 0;
+  padding: 18px;
+  background: #f0f4ff;
+  border-radius: 10px;
+  font-size: 28px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.controls {
+  margin-top: 20px;
+}
+
+label {
+  display: block;
+  margin: 20px 0;
+  font-weight: bold;
+}
+
+input[type="range"] {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+button {
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  background: #172033;
+  color: white;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+.status {
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+.test-info {
+  margin-top: 15px;
+  padding: 15px;
+  background: #f0f4ff;
+  border-radius: 10px;
+}
+
+.quiz-btn {
+  margin-top: 25px;
+  font-size: 16px;
+}
+
+@media (max-width: 800px) {
+
+  .learning-area {
+    grid-template-columns: 1fr;
+  }
+
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+<header>
+
+<div class="logo">
+3D SCIENCE LAB
+</div>
+
+<div class="tagline">
+Don't just study science — see it.
+</div>
+
+</header>
+
+
+<main>
+
+<h1>
+Electric Field
+</h1>
+
+<p class="subtitle">
+Explore electric charges and understand electric fields visually.
+</p>
+
+
+<section class="learning-area">
+
+
+<div class="model-box">
+
+<h2>
+Interactive 3D Model
+</h2>
+
+<div id="scene"></div>
+
+<p>
+Drag to rotate. Scroll to zoom.
+</p>
+
+</div>
+
+
+<div class="info-box">
+
+<h2>
+What is an Electric Field?
+</h2>
+
+<p>
+An electric field is the region around a charged object
+where another charge experiences an electric force.
+</p>
+
+<div class="formula">
+E = F / q
+</div>
+
+<p>
+<strong>SI Unit:</strong> N/C
+</p>
+
+<p>
+Electric field lines show the direction of the electric field.
+</p>
+
+</div>
+
+</section>
+
+
+<section class="controls">
+
+<h2>
+Experiment
+</h2>
+
+
+<label>
+
+Charge Strength:
+<span id="strengthValue">5</span>
+
+<input
+type="range"
+id="chargeStrength"
+min="1"
+max="10"
+value="5">
+
+</label>
+
+
+<label>
+
+Distance:
+<span id="distanceValue">5</span>
+
+<input
+type="range"
+id="distance"
+min="1"
+max="10"
+value="5">
+
+</label>
+
+
+<div class="buttons">
+
+<button id="positiveBtn">
++ Positive
+</button>
+
+<button id="negativeBtn">
+− Negative
+</button>
+
+<button id="fieldBtn">
+Hide Field Lines
+</button>
+
+<button id="testChargeBtn">
+Show Test Charge
+</button>
+
+<button id="reset">
+Reset
+</button>
+
+</div>
+
+
+<div class="status" id="status">
+Positive Charge
+</div>
+
+
+<div class="test-info">
+
+<strong>Test Charge</strong>
+
+<div>
+Position:
+<span id="testPosition">0</span>
+</div>
+
+<div>
+Electric Field:
+<span id="fieldValue">0</span> N/C
+</div>
+
+<div>
+Force Direction:
+<span id="forceDirection">Away from charge</span>
+</div>
+
+</div>
+
+</section>
+
+
+<button
+class="quiz-btn"
+onclick="alert('Quiz coming soon!')">
+
+Take Quiz →
+
+</button>
+
+
+</main>
+
+</div>
+
+
+<script>
+
+/* =====================================
+   3D SCIENCE LAB
+   ELECTRIC FIELD
+   ===================================== */
+
+
+/* ---------- BASIC SETUP ---------- */
+
+const container =
+document.getElementById("scene");
+
+
+const scene =
+new THREE.Scene();
+
+
+const camera =
+new THREE.PerspectiveCamera(
+45,
+500 / 360,
+0.1,
+1000
+);
+
+
+const renderer =
+new THREE.WebGLRenderer({
+antialias: true
+});
+
+
+renderer.setPixelRatio(
+Math.min(window.devicePixelRatio, 2)
+);
+
+
+renderer.setSize(
+container.clientWidth,
+container.clientHeight
+);
+
+
+container.appendChild(
+renderer.domElement
+);
+
+
+camera.position.z = 6;
+
+
+/* ---------- LIGHT ---------- */
+
+const ambientLight =
+new THREE.AmbientLight(
+0xffffff,
+0.6
+);
+
+scene.add(
+ambientLight
+);
+
+
+const pointLight =
+new THREE.PointLight(
+0xffffff,
+2
+);
+
+pointLight.position.set(
+3,
+3,
+4
+);
+
+scene.add(
+pointLight
+);
+
+
+/* ---------- MAIN CHARGE ---------- */
+
+const chargeGeometry =
+new THREE.SphereGeometry(
+1,
+32,
+32
+);
+
+
+const chargeMaterial =
+new THREE.MeshStandardMaterial({
+
+color: 0xffffff,
+
+emissive: 0x444444,
+
+roughness: 0.3,
+
+metalness: 0.1
+
+});
+
+
+const charge =
+new THREE.Mesh(
+chargeGeometry,
+chargeMaterial
+);
+
+
+scene.add(
+charge
+);
+
+
+/* ---------- FIELD GROUP ---------- */
+
+const fieldGroup =
+new THREE.Group();
+
+scene.add(
+fieldGroup
+);
+
+
+let fieldVisible = true;
+
+let chargeType = "positive";
+
+
+/* ---------- TEST CHARGE ---------- */
+
+const testGeometry =
+new THREE.SphereGeometry(
+0.22,
+24,
+24
+);
+
+
+const testMaterial =
+new THREE.MeshStandardMaterial({
+
+color: 0xffffff,
+
+emissive: 0x222222
+
+});
+
+
+const testCharge =
+new THREE.Mesh(
+testGeometry,
+testMaterial
+);
+
+
+testCharge.visible = false;
+
+scene.add(
+testCharge
+);
+
+
+let testChargeVisible = false;
+
+
+/* ---------- FIELD LINES ---------- */
+
+function createFieldLines() {
+
+
+while (
+fieldGroup.children.length > 0
+) {
+
+fieldGroup.remove(
+fieldGroup.children[0]
+);
+
+}
+
+
+if (!fieldVisible) {
+return;
+}
+
+
+const lineMaterial =
+new THREE.LineBasicMaterial({
+
+color: 0xffffff,
+
+transparent: true,
+
+opacity: 0.5
+
+});
+
+
+const arrowMaterial =
+new THREE.MeshBasicMaterial({
+
+color: 0xffffff
+
+});
+
+
+const numberOfLines = 12;
+
+
+for (
+let i = 0;
+i < numberOfLines;
+i++
+) {
+
+
+const angle =
+(i / numberOfLines)
+* Math.PI * 2;
+
+
+const points = [];
+
+
+for (
+let r = 1.15;
+r <= 2.8;
+r += 0.08
+) {
+
+
+points.push(
+
+new THREE.Vector3(
+
+Math.cos(angle) * r,
+
+Math.sin(angle) * r,
+
+0
+
+)
+
+);
+
+}
+
+
+const lineGeometry =
+new THREE.BufferGeometry()
+.setFromPoints(points);
+
+
+const line =
+new THREE.Line(
+lineGeometry,
+lineMaterial
+);
+
+
+fieldGroup.add(
+line
+);
+
+
+/* ---------- ARROW ---------- */
+
+const arrowGeometry =
+new THREE.ConeGeometry(
+0.10,
+0.30,
+12
+);
+
+
+const arrow =
+new THREE.Mesh(
+arrowGeometry,
+arrowMaterial
+);
+
+
+const r = 2.35;
+
+
+arrow.position.set(
+
+Math.cos(angle) * r,
+
+Math.sin(angle) * r,
+
+0
+
+);
+
+
+/* Positive: outward */
+
+if (
+chargeType === "positive"
+) {
+
+arrow.rotation.z =
+angle - Math.PI / 2;
+
+}
+
+
+/* Negative: inward */
+
+else {
+
+arrow.rotation.z =
+angle + Math.PI / 2;
+
+}
+
+
+fieldGroup.add(
+arrow
+);
+
+}
+
+}
+
+
+createFieldLines();
+
+
+/* ---------- MOUSE ROTATION ---------- */
+
+let dragging = false;
+
+let lastX = 0;
+
+let lastY = 0;
+
+
+renderer.domElement.addEventListener(
+"mousedown",
+function(event) {
+
+dragging = true;
+
+lastX = event.clientX;
+
+lastY = event.clientY;
+
+}
+);
+
+
+window.addEventListener(
+"mouseup",
+function() {
+
+dragging = false;
+
+}
+);
+
+
+window.addEventListener(
+"mousemove",
+function(event) {
+
+
+if (!dragging) {
+return;
+}
+
+
+const dx =
+event.clientX - lastX;
+
+
+const dy =
+event.clientY - lastY;
+
+
+charge.rotation.y +=
+dx * 0.01;
+
+
+charge.rotation.x +=
+dy * 0.01;
+
+
+fieldGroup.rotation.y =
+charge.rotation.y;
+
+
+fieldGroup.rotation.x =
+charge.rotation.x;
+
+
+if (testChargeVisible) {
+
+testCharge.rotation.y =
+charge.rotation.y;
+
+}
+
+
+lastX =
+event.clientX;
+
+
+lastY =
+event.clientY;
+
+}
+);
+
+
+/* ---------- ZOOM ---------- */
+
+renderer.domElement.addEventListener(
+"wheel",
+function(event) {
+
+event.preventDefault();
+
+
+camera.position.z +=
+event.deltaY * 0.005;
+
+
+camera.position.z =
+Math.max(
+3,
+Math.min(
+9,
+camera.position.z
+)
+);
+
+},
+{
+passive: false
+}
+);
+
+
+/* ---------- STRENGTH ---------- */
+
+const strengthSlider =
+document.getElementById(
+"chargeStrength"
+);
+
+
+const strengthValue =
+document.getElementById(
+"strengthValue"
+);
+
+
+strengthSlider.addEventListener(
+"input",
+function() {
+
+
+const value =
+Number(
+strengthSlider.value
+);
+
+
+strengthValue.textContent =
+value;
+
+
+const scale =
+0.65 +
+value * 0.07;
+
+
+charge.scale.set(
+scale,
+scale,
+scale
+);
+
+
+/* Update field strength */
+
+updateTestCharge();
+
+}
+);
+
+
+/* ---------- DISTANCE ---------- */
+
+const distanceSlider =
+document.getElementById(
+"distance"
+);
+
+
+const distanceValue =
+document.getElementById(
+"distanceValue"
+);
+
+
+distanceSlider.addEventListener(
+"input",
+function() {
+
+
+const value =
+Number(
+distanceSlider.value
+);
+
+
+distanceValue.textContent =
+value;
+
+
+camera.position.z =
+4 +
+value * 0.45;
+
+
+updateTestCharge();
+
+}
+);
+
+
+/* ---------- POSITIVE ---------- */
+
+document
+.getElementById("positiveBtn")
+.addEventListener(
+"click",
+function() {
+
+
+chargeType =
+"positive";
+
+
+chargeMaterial.color.set(
+0xffffff
+);
+
+
+chargeMaterial.emissive.set(
+0x444444
+);
+
+
+document.getElementById(
+"status"
+).textContent =
+"Positive Charge";
+
+
+document.getElementById(
+"forceDirection"
+).textContent =
+"Away from charge";
+
+
+createFieldLines();
+
+
+updateTestCharge();
+
+}
+);
+
+
+/* ---------- NEGATIVE ---------- */
+
+document
+.getElementById("negativeBtn")
+.addEventListener(
+"click",
+function() {
+
+
+chargeType =
+"negative";
+
+
+chargeMaterial.color.set(
+0xdddddd
+);
+
+
+chargeMaterial.emissive.set(
+0x222222
+);
+
+
+document.getElementById(
+"status"
+).textContent =
+"Negative Charge";
+
+
+document.getElementById(
+"forceDirection"
+).textContent =
+"Toward charge";
+
+
+createFieldLines();
+
+
+updateTestCharge();
+
+}
+);
+
+
+/* ---------- FIELD BUTTON ---------- */
+
+document
+.getElementById("fieldBtn")
+.addEventListener(
+"click",
+function() {
+
+
+fieldVisible =
+!fieldVisible;
+
+
+createFieldLines();
+
+
+this.textContent =
+fieldVisible
+? "Hide Field Lines"
+: "Show Field Lines";
+
+}
+);
+
+
+/* ---------- TEST CHARGE BUTTON ---------- */
+
+document
+.getElementById("testChargeBtn")
+.addEventListener(
+"click",
+function() {
+
+
+testChargeVisible =
+!testChargeVisible;
+
+
+testCharge.visible =
+testChargeVisible;
+
+
+this.textContent =
+testChargeVisible
+? "Hide Test Charge"
+: "Show Test Charge";
+
+
+updateTestCharge();
+
+}
+);
+
+
+/* ---------- TEST CHARGE UPDATE ---------- */
+
+function updateTestCharge() {
+
+
+const distance =
+Number(
+distanceSlider.value
+);
+
+
+const strength =
+Number(
+strengthSlider.value
+);
+
+
+/* Position test charge */
+
+const position =
+1.4 +
+(distance * 0.12);
+
+
+testCharge.position.set(
+position,
+0,
+0
+);
+
+
+/* Simple educational field value */
+
+const field =
+(
+strength * 100
+) /
+(
+distance * distance
+);
+
+
+document.getElementById(
+"testPosition"
+).textContent =
+distance;
+
+
+document.getElementById(
+"fieldValue"
+).textContent =
+field.toFixed(2);
+
+}
+
+
+/* ---------- RESET ---------- */
+
+document
+.getElementById("reset")
+.addEventListener(
+"click",
+function() {
+
+
+strengthSlider.value = 5;
+
+distanceSlider.value = 5;
+
+
+strengthValue.textContent = 5;
+
+distanceValue.textContent = 5;
+
+
+charge.scale.set(
+1,
+1,
+1
+);
+
+
+charge.rotation.set(
+0,
+0,
+0
+);
+
+
+fieldGroup.rotation.set(
+0,
+0,
+0
+);
+
+
+camera.position.z = 6;
+
+
+chargeType =
+"positive";
+
+
+chargeMaterial.color.set(
+0xffffff
+);
+
+
+chargeMaterial.emissive.set(
+0x444444
+);
+
+
+document.getElementById(
+"status"
+).textContent =
+"Positive Charge";
+
+
+fieldVisible = true;
+
+
+document.getElementById(
+"fieldBtn"
+).textContent =
+"Hide Field Lines";
+
+
+testChargeVisible = false;
+
+testCharge.visible = false;
+
+
+document.getElementById(
+"testChargeBtn"
+).textContent =
+"Show Test Charge";
+
+
+updateTestCharge();
+
+
+createFieldLines();
+
+}
+);
+
+
+/* ---------- ANIMATION ---------- */
+
+function animate() {
+
+
+requestAnimationFrame(
+animate
+);
+
+
+if (!dragging) {
+
+charge.rotation.y +=
+0.004;
+
+}
+
+
+fieldGroup.rotation.y =
+charge.rotation.y;
+
+
+fieldGroup.rotation.x =
+charge.rotation.x;
+
+
+if (testChargeVisible) {
+
+testCharge.rotation.y +=
+0.01;
+
+}
+
+
+renderer.render(
+scene,
+camera
+);
+
+}
+
+
+animate();
+
+
+/* ---------- INITIAL UPDATE ---------- */
+
+updateTestCharge();
+
+
+/* ---------- RESIZE ---------- */
+
+window.addEventListener(
+"resize",
+function() {
+
+
+const width =
+container.clientWidth;
+
+
+const height =
+container.clientHeight;
+
+
+camera.aspect =
+width / height;
+
+
+camera.updateProjectionMatrix();
+
+
+renderer.setSize(
+width,
+height
+);
+
+}
+);
+
+</script>
+
+
+</body>
+
+</html>
